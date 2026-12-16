@@ -1,0 +1,111 @@
+---
+title: Git 打 Tag（SIT 发布）
+description: 给 Commit（不是分支）打附注 Tag，推送触发 SIT 流水线；结合 release Worktree 使用。
+---
+
+打 Tag **不是给分支打标签**，而是给**当前分支 HEAD 指向的最新 Commit**（或你指定的 Commit）打标签。
+
+- Tag 指向某个固定 Commit
+- **不会**产生新 Commit、**不会**改代码
+- 分支后续再提交，Tag **不会跟着移动**
+
+结合 [Git Worktree 分区分支](/git/worktree-release/)，建议在 **`release` 工作区**创建并推送 Tag。
+
+## 1. 推荐操作（在 release 工作区）
+
+```powershell
+# 1. 确认当前分支
+git branch --show-current
+
+# 2. 查看当前最新提交
+git log -1 --oneline
+
+# 3. 创建附注 Tag
+git tag -a sit-20261118.01 -m "SIT 发布版本"
+
+# 4. 推送 Tag（常用于触发 SIT 流水线）
+git push origin sit-20261118.01
+```
+
+示例含义：
+
+| 项 | 值 |
+| --- | --- |
+| Tag 名称 | `sit-20261118.01` |
+| 指向 | 当前 `release` 的最新 Commit |
+| 副作用 | 无新 Commit、不改工作区代码 |
+
+命名可按环境与日期约定，例如：`sit-YYYYMMDD.序号`、`uat-YYYYMMDD.序号`。
+
+## 2. 不切换分支也能打
+
+即使当前不在 `release`，也可指定分支名（实际打在该分支当前指向的 Commit 上）：
+
+```powershell
+git tag -a sit-20261118.01 release -m "SIT 发布版本"
+git push origin sit-20261118.01
+```
+
+指定某个 Commit：
+
+```powershell
+git tag -a sit-20261118.01 <commit-sha> -m "SIT 发布版本"
+```
+
+## 3. 重要注意
+
+假设创建 Tag 之后，`release` 又产生了新 Commit：
+
+- Tag **仍指向创建时的那个 Commit**
+- 新代码不会自动进入该 Tag
+- 需要发布新内容时，再打一个**新 Tag**（如 `sit-20261118.02`）并推送
+
+```powershell
+git log -1 --oneline
+git tag -a sit-20261118.02 -m "SIT 发布版本"
+git push origin sit-20261118.02
+```
+
+## 4. 查看与核对
+
+```powershell
+git tag -l "sit-*"
+git show sit-20261118.01
+git log -1 --oneline sit-20261118.01
+```
+
+确认 Tag 与分支是否还指向同一提交：
+
+```powershell
+git rev-parse sit-20261118.01
+git rev-parse release
+```
+
+两者 SHA 相同 ⇒ Tag 仍是该分支当前 HEAD；不同 ⇒ 分支已超前，Tag 停在旧 Commit。
+
+## 5. 删除（慎用）
+
+本地删除：
+
+```powershell
+git tag -d sit-20261118.01
+```
+
+远程已推送则还需：
+
+```powershell
+git push origin --delete sit-20261118.01
+```
+
+流水线若已按该 Tag 跑过，删除远程 Tag 不一定撤回已触发的构建，需按团队规范处理。
+
+## 常用排查
+
+| 问题 | 处理 |
+| --- | --- |
+| `tag already exists` | 换新名称，或先删本地/远程旧 Tag 再建（确认无人依赖旧 Tag） |
+| 推送后流水线没跑 | 确认 CI 触发条件是 `tag push`；Tag 名是否匹配规则（如 `sit-*`） |
+| 打错 Commit | 未推送：`git tag -d` 后重建；已推送：删远程 Tag 再建，或打新序号 Tag |
+| 在开发目录误打 | 到 [release Worktree](/git/worktree-release/) 操作，或用 `git tag -a ... release` |
+
+基础 Tag 语法（轻量 Tag、`--tags` 等）见 [Git 基础命令 · 标签](/git/basics/#10-标签)。

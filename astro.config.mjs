@@ -45,6 +45,10 @@ export default defineConfig({
           label: "GIT 相关",
           items: [{ autogenerate: { directory: "git" } }],
         },
+        {
+          label: "终端相关",
+          items: [{ autogenerate: { directory: "terminal" } }],
+        },
       ],
     }),
   ],

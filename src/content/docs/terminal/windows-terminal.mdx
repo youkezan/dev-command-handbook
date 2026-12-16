@@ -1,0 +1,35 @@
+---
+title: Windows Terminal 分屏
+description: Windows Terminal 默认分屏与标签快捷键；在 PowerShell 会话中同样适用，但属于终端本身而非 PowerShell。
+---
+
+在 **Windows Terminal** 中使用 PowerShell（或其他 shell）时的分屏快捷键。
+
+这些是 **Windows Terminal 的默认快捷键**，不是 PowerShell 自身的快捷键；换用 `cmd` / WSL 同样有效。
+
+## 分屏与标签
+
+| 操作 | 快捷键 |
+| --- | --- |
+| 垂直分屏（左右） | `Alt + Shift + +` |
+| 水平分屏（上下） | `Alt + Shift + -` |
+| 切换分屏窗口 | `Alt + 方向键` |
+| 调整分屏大小 | `Alt + Shift + 方向键` |
+| 关闭当前分屏 | `Ctrl + Shift + W` |
+| 新建标签页 | `Ctrl + Shift + T` |
+
+**最常用：** `Alt + Shift + +` 左右分屏。
+
+## 说明
+
+- `+` / `-` 一般指主键盘区按键；部分键盘布局下行为可能不同，可在 Windows Terminal → 设置 → 操作 中查看或改绑
+- 关闭分屏用 `Ctrl + Shift + W`；关掉最后一个窗格时会关闭当前标签页
+- 可在设置里为「拆分窗格」指定默认方向（垂直 / 水平）
+
+## 常用排查
+
+| 问题 | 处理 |
+| --- | --- |
+| 快捷键无反应 | 确认窗口是 Windows Terminal，不是单独的 `powershell.exe` 窗口 |
+| `Alt + Shift + +` 无效 | 到「设置 → 操作」搜索「拆分窗格」，核对按键；笔记本可能需配合 `Fn` |
+| 想改快捷键 | Windows Terminal → 设置 → 操作 → 对应项 → 编辑键绑定 |
