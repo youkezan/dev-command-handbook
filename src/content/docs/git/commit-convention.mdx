@@ -1,0 +1,75 @@
+---
+title: Git 提交规范
+description: Conventional Commits（约定式提交）格式、常用提交类型速查、破坏性变更与日常提交最佳实践。
+---
+
+Git 提交分类通常遵循 **Conventional Commits（约定式提交）** 规范，便于团队阅读提交历史、自动生成 Changelog 以及配合 CI/CD 发布。
+
+## 1. 核心格式
+
+```text
+<type>(<scope>): <subject>
+```
+
+- **type**：提交类型（必填，如 `feat`、`fix`）
+- **scope**：影响范围（可选，如模块名、文件名，例如 `auth`、`order`）
+- **subject**：简短描述（必填，建议用动词开头、简洁明了）
+
+带正文的完整格式（需要补充背景或原因时使用）：
+
+```text
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+## 2. 常用提交分类表
+
+| 类型 (`type`) | 含义与适用场景 | 示例 |
+| --- | --- | --- |
+| **`feat`** | **新功能**（Feature） | `feat(user): 新增手机号验证码登录` |
+| **`fix`** | **修复 Bug** | `fix(order): 修复并发下单导致的库存扣减异常` |
+| **`docs`** | **文档变更**（注释、README、API 文档等） | `docs: 更新本地部署与环境变量说明` |
+| **`style`** | **代码格式调整**（空格、分号、缩进，不影响代码逻辑） | `style: 统一格式化代码并移除多余空行` |
+| **`refactor`** | **重构**（既不是新功能，也不是修 Bug，如优化结构、重命名） | `refactor(payment): 拆分支付回调处理逻辑` |
+| **`perf`** | **性能优化**（提升运行速度、降低内存/IO 消耗） | `perf(query): 为订单列表接口添加缓存` |
+| **`test`** | **测试相关**（新增或修改单元测试、集成测试） | `test(auth): 补充 Token 过期的单元测试` |
+| **`chore`** | **杂项/日常维护**（依赖更新、工具配置、脚本调整等，不改业务代码） | `chore(deps): 升级依赖包版本` |
+| **`build`** | **构建系统/外部依赖变更**（Dockerfile、打包配置、NuGet/npm 配置） | `build: 优化 Dockerfile 多阶段构建` |
+| **`ci`** | **CI/CD 流程变更**（流水线配置、自动化部署脚本） | `ci: 添加自动构建与镜像推送流水线` |
+| **`revert`** | **回滚**（撤销之前的某次提交） | `revert: feat(user): 新增手机号验证码登录` |
+
+## 3. 常用提交示例
+
+```powershell
+git commit -m "feat(user): 新增手机号验证码登录"
+git commit -m "fix(order): 修复并发下单导致的库存扣减异常"
+git commit -m "docs: 更新本地部署与环境变量说明"
+git commit -m "refactor(payment): 拆分支付回调处理逻辑"
+git commit -m "chore(deps): 升级依赖包版本"
+```
+
+### 破坏性变更（Breaking Change）
+
+如果本次改动不兼容旧版本，可以在 `type` 或 `(scope)` 后加一个感叹号 `!`：
+
+```powershell
+git commit -m "feat(api)!: 调整用户查询接口返回结构"
+```
+
+也可以在提交正文末尾补充 `BREAKING CHANGE:` 说明迁移方式：
+
+```text
+feat(api)!: 调整用户查询接口返回结构
+
+BREAKING CHANGE: 返回字段 userName 统一更名为 username
+```
+
+## 4. 实用小贴士
+
+1. **破坏性变更显式标出**：不兼容旧版本时使用 `!` 或 `BREAKING CHANGE:`，方便版本升级与调用方排查。
+2. **中英文混写习惯**：前缀（如 `feat:`）保持英文小写，后面统一用中文或英文均可，但**同一仓库建议保持一致**，且冒号后保留一个空格。
+3. **一次提交只做一件事**：如果既修了 Bug 又加了新功能，尽量拆成两条独立的 commit，方便后续代码审查和 `revert` 回滚。
+4. **未推送的提交可修正**：提交信息写错且尚未推送到远程时，可用 `git commit --amend -m "fix(order): ..."` 修改；更多暂存与提交命令见 [Git 基础命令 · 暂存与提交](/git/basics/#3-暂存与提交)。
